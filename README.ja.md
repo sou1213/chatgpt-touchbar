@@ -186,6 +186,7 @@ CHATGPT_TOUCHBAR_TARGET_WEB_HOSTS="chatgpt.com,chat.openai.com" \
 | Dockアイコンやウインドウがない | バックグラウンドヘルパーのため正常です。ChatGPTまたは対応するSafariタブを最前面にしてください。 |
 | Safariの通常表示から変わらない | オートメーション権限と、アクティブなタブのホスト名を確認してください。 |
 | `codex not found` | ChatGPT/CodexまたはCodex CLIをインストールするか、`CHATGPT_TOUCHBAR_CODEX_BINARY`を設定してください。 |
+| Codex更新後に表示されなくなった | このヘルパーも更新して再ビルド・再起動してください。新しい`codex-cli/bin/codex`配置と従来の配置の両方を自動検出します。 |
 | `usage unavailable` | `swift run ChatGPTTouchBar --once-json`を実行し、ローカルのCodexアカウントで使用量を取得できるか確認してください。 |
 | ブラウザのアカウントと数字が違う | 表示するのはローカルCodex側のデータです。Safariで別のアカウントへログインしてもデータ元は変わりません。 |
 

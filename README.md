@@ -187,6 +187,7 @@ Quit an existing instance first. This example runs the executable directly so it
 | No Dock icon or app window | Expected: this is a background helper. Activate ChatGPT or a supported Safari tab. |
 | Safari keeps showing its usual controls | Allow Safari under Automation permissions, and make sure the active tab is on a supported host. |
 | `codex not found` | Install ChatGPT/Codex with its bundled CLI, or set `CHATGPT_TOUCHBAR_CODEX_BINARY` to your CLI path. |
+| Display stopped after updating Codex | Update, rebuild, and restart this helper. Both the current `codex-cli/bin/codex` layout and the legacy bundled layout are detected automatically. |
 | `usage unavailable` | Run `swift run ChatGPTTouchBar --once-json` and confirm that the local Codex account is signed in and can report usage. |
 | Numbers differ from the browser account | The local Codex account supplies the numbers. Signing into another account in Safari does not change that data source. |
 

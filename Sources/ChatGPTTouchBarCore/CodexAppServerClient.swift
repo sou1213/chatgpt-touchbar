@@ -107,21 +107,28 @@ public final class CodexAppServerClient {
         ]
     }
 
-    private static func findCodexExecutable() -> URL? {
+    static func findCodexExecutable(
+        environment: [String: String] = ProcessInfo.processInfo.environment,
+        userApplications: String = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Applications").path,
+        isExecutable: (String) -> Bool = FileManager.default.isExecutableFile(atPath:)
+    ) -> URL? {
         var candidates: [String] = []
-        let environment = ProcessInfo.processInfo.environment
         if let configured = environment["CHATGPT_TOUCHBAR_CODEX_BINARY"], !configured.isEmpty {
             candidates.append(NSString(string: configured).expandingTildeInPath)
         }
 
-        let userApplications = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Applications")
-            .path
+        for applications in ["/Applications", userApplications] {
+            for appName in ["ChatGPT", "Codex"] {
+                let resources = "\(applications)/\(appName).app/Contents/Resources"
+                candidates.append(contentsOf: [
+                    "\(resources)/codex-cli/bin/codex",
+                    "\(resources)/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+                    "\(resources)/codex"
+                ])
+            }
+        }
         candidates.append(contentsOf: [
-            "/Applications/ChatGPT.app/Contents/Resources/codex",
-            "/Applications/Codex.app/Contents/Resources/codex",
-            "\(userApplications)/ChatGPT.app/Contents/Resources/codex",
-            "\(userApplications)/Codex.app/Contents/Resources/codex",
             "/opt/homebrew/bin/codex",
             "/usr/local/bin/codex"
         ])
@@ -130,7 +137,7 @@ public final class CodexAppServerClient {
             candidates.append(contentsOf: path.split(separator: ":").map { "\($0)/codex" })
         }
 
-        return candidates.first(where: FileManager.default.isExecutableFile(atPath:))
+        return candidates.first(where: isExecutable)
             .map(URL.init(fileURLWithPath:))
     }
 
