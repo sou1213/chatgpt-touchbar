@@ -38,13 +38,15 @@ Apple's references: [Developer ID](https://developer.apple.com/developer-id/), [
 1. Update `CFBundleShortVersionString` and `CFBundleVersion` in `AppBundle/Info.plist`.
 2. Run `swift test` and `./scripts/build_app.sh` locally.
 3. Commit and push the release changes to `main`.
-4. Create an annotated semantic-version tag that exactly matches the plist version, then push it:
+4. Create an annotated semantic-version tag whose numeric base version matches the plist version, then push it.
 
 ```bash
 git tag -a v0.3.0 -m "ChatGPT Touch Bar v0.3.0"
 git push origin main
 git push origin v0.3.0
 ```
+
+For a test build from a branch, tag that branch's commit with a prerelease suffix such as `v0.4.0-beta.1` and set `CFBundleShortVersionString` to `0.4.0`. The workflow publishes a Pre-release and keeps the stable release as the default download.
 
 The Release workflow then:
 
@@ -77,4 +79,4 @@ See GitHub's documentation on [artifact attestations](https://docs.github.com/en
 
 ## Local packaging
 
-`./scripts/package_release.sh 0.3.0` creates an ad-hoc-signed DMG and ZIP when no release credentials are present. This is useful for layout and installation testing only. It is deliberately separate from the public Release workflow, which refuses to publish without Developer ID signing and notarization.
+`./scripts/package_release.sh` creates an ad-hoc-signed DMG and ZIP when no release credentials are present. Use them for local layout and installation testing. Public releases require Developer ID signing and notarization.

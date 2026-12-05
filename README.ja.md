@@ -204,7 +204,7 @@ Issueを作成するときは、Macの機種、macOSのバージョン、エラ�
 swift test
 swift run ChatGPTTouchBar --once-json
 ./scripts/build_app.sh
-./scripts/package_release.sh 0.3.0
+./scripts/package_release.sh
 ```
 
 README画像の編集用SVGは[`design/readme-hero.svg`](design/readme-hero.svg)にあります。初期のレイアウト案を含むデザイン素材は[`design/`](design/)にあります。

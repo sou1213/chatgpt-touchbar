@@ -30,13 +30,14 @@ jobs:
       - name: Validate version tag
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+          if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
             echo "Expected a semantic version tag such as v0.3.0; got ${GITHUB_REF_NAME}" >&2
             exit 1
           fi
+          BUNDLE_VERSION="${VERSION%%-*}"
           PLIST_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' AppBundle/Info.plist)"
-          if [[ "${VERSION}" != "${PLIST_VERSION}" ]]; then
-            echo "Tag ${VERSION} does not match Info.plist version ${PLIST_VERSION}." >&2
+          if [[ "${BUNDLE_VERSION}" != "${PLIST_VERSION}" ]]; then
+            echo "Tag ${VERSION} must have base version ${PLIST_VERSION} to match Info.plist." >&2
             exit 1
           fi
 
@@ -134,6 +135,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [[ "${GITHUB_REF_NAME#v}" == *-* ]]; then
+            RELEASE_FLAGS=(--prerelease --latest=false)
+          else
+            RELEASE_FLAGS=(--prerelease=false --latest)
+          fi
+
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
             IS_DRAFT="$(gh release view "${GITHUB_REF_NAME}" --json isDraft --jq .isDraft)"
             if [[ "${IS_DRAFT}" != "true" ]]; then
@@ -144,11 +151,12 @@ jobs:
             gh release create "${GITHUB_REF_NAME}" \
               --verify-tag \
               --draft \
+              "${RELEASE_FLAGS[@]}" \
               --title "ChatGPT Touch Bar ${GITHUB_REF_NAME}" \
               --generate-notes
           fi
           gh release upload "${GITHUB_REF_NAME}" dist/release/* --clobber
-          gh release edit "${GITHUB_REF_NAME}" --draft=false --latest
+          gh release edit "${GITHUB_REF_NAME}" --draft=false "${RELEASE_FLAGS[@]}"
 
       - name: Remove signing material
         if: always()

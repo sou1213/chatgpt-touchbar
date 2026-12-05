@@ -203,7 +203,7 @@ If you report an [issue](https://github.com/sou1213/chatgpt-touchbar/issues), in
 swift test
 swift run ChatGPTTouchBar --once-json
 ./scripts/build_app.sh
-./scripts/package_release.sh 0.3.0
+./scripts/package_release.sh
 ```
 
 The Figma-designed README artwork is also available as editable source at [`design/readme-hero.svg`](design/readme-hero.svg). Earlier layout explorations live in [`design/`](design/).

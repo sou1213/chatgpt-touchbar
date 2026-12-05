@@ -22,7 +22,7 @@ NOTARY_KEY_PATH="${CHATGPT_TOUCHBAR_NOTARY_KEY_PATH:-}"
 NOTARY_KEY_ID="${CHATGPT_TOUCHBAR_NOTARY_KEY_ID:-}"
 NOTARY_ISSUER_ID="${CHATGPT_TOUCHBAR_NOTARY_ISSUER_ID:-}"
 
-if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
   echo "Invalid version: ${VERSION}" >&2
   exit 1
 fi
@@ -84,7 +84,7 @@ notarize_artifact() {
   fi
 }
 
-CHATGPT_TOUCHBAR_VERSION="${VERSION}" \
+CHATGPT_TOUCHBAR_VERSION="${VERSION%%-*}" \
 CHATGPT_TOUCHBAR_BUILD_NUMBER="${BUILD_NUMBER}" \
 CHATGPT_TOUCHBAR_SIGNING_IDENTITY="${SIGNING_IDENTITY}" \
   "${PROJECT_DIR}/scripts/build_app.sh"
