@@ -58,7 +58,13 @@ The Release workflow then:
 8. uploads all assets to a draft Release and publishes it only after every step succeeds;
 9. deletes the temporary keychain and credential files.
 
-Review the workflow's notarization logs before announcing the release. Download the DMG from GitHub on a clean Mac user account and verify installation, first launch, Safari permission handling, and Touch Bar behavior.
+Review the workflow's notarization logs before announcing the release. Download the DMG from GitHub on a clean Mac user account and verify installation, first launch, Safari permission handling, and Touch Bar behavior. Check login and relaunch on both Monterey (12) and Ventura (13) or later.
+
+1. Copy the app to Applications, open it once, and confirm it appears in Login Items.
+2. Restart the Mac, sign in, and bring ChatGPT or Codex to the front. Confirm the usage view appears on the Touch Bar.
+3. Quit and reopen ChatGPT or Codex, or reopen it after an update. Confirm that the usage view returns while the same helper process is running.
+4. On a test Mac with a macOS update available, apply it and check the same behavior as in step 2.
+5. Remove the helper from Login Items. Open it manually and confirm it stays out of the list.
 
 Users can verify build provenance with:
 

@@ -116,9 +116,15 @@ swift test
 open dist/ChatGPTTouchBar.app
 ```
 
-ローカルで生成されるアプリはアドホック署名され、Dockには表示されません。常用する場合は、Finderで`dist/ChatGPTTouchBar.app`を「アプリケーション」フォルダへコピーして起動し、「システム設定 → 一般 → ログイン項目」へ追加してください。macOS Montereyでは「システム環境設定 → ユーザとグループ」にあります。
+ローカルで生成されるアプリはアドホック署名され、Dockには表示されません。常用する場合は、Finderで`dist/ChatGPTTouchBar.app`を「アプリケーション」フォルダへコピーして、そこから起動します。
 
 `swift`が見つからない場合は、`xcode-select --install`でCommand Line Toolsをインストールしてください。`swift --version`で5.9以降になっていることを確認します。
+
+### ログイン時の自動起動
+
+「アプリケーション」フォルダにインストールしたChatGPT Touch Barを初めて開くと、そのユーザーのログイン項目に登録されます。Macの再起動やmacOSの更新後は、ログインするとバックグラウンドで起動します。
+
+「システム設定 → 一般 → ログイン項目」で登録の確認や自動起動の解除ができます。macOSから承認を求められた場合も、同じ画面で許可してください。macOS Montereyでは「システム環境設定 → ユーザとグループ → ログイン項目」を開きます。
 
 ### 更新とアンインストール
 
@@ -144,9 +150,9 @@ v0.3.0より前のビルドから更新した場合は、公開用のBundle ID�
 
 ## 使い方
 
-1. `ChatGPTTouchBar.app`を起動します。
+1. インストール後に一度、`ChatGPTTouchBar.app`を起動します。
 2. ChatGPT/Codexデスクトップアプリを最前面にするか、Safariのアクティブなタブで`chatgpt.com`を開きます。
-3. Touch Barが使用量表示へ切り替わります。別の画面へ移ると標準のTouch Barへ戻ります。
+3. Touch Barが使用量表示へ切り替わります。別の画面へ移ると標準のTouch Barへ戻り、ChatGPT/Codexが再起動したときも、最前面に戻ると使用量表示が再適用されます。
 
 UIを表示せずデータ取得だけを確認する場合は、次のコマンドを実行します。
 
@@ -186,7 +192,7 @@ CHATGPT_TOUCHBAR_TARGET_WEB_HOSTS="chatgpt.com,chat.openai.com" \
 | Dockアイコンやウインドウがない | バックグラウンドヘルパーのため正常です。ChatGPTまたは対応するSafariタブを最前面にしてください。 |
 | Safariの通常表示から変わらない | オートメーション権限と、アクティブなタブのホスト名を確認してください。 |
 | `codex not found` | ChatGPT/CodexまたはCodex CLIをインストールするか、`CHATGPT_TOUCHBAR_CODEX_BINARY`を設定してください。 |
-| Codex更新後に表示されなくなった | このヘルパーも更新して再ビルド・再起動してください。新しい`codex-cli/bin/codex`配置と従来の配置の両方を自動検出します。 |
+| Macへのログイン後に表示されない | 「アプリケーション」フォルダから一度起動し、ログイン項目にChatGPT Touch Barが登録されているか確認してください。 |
 | `usage unavailable` | `swift run ChatGPTTouchBar --once-json`を実行し、ローカルのCodexアカウントで使用量を取得できるか確認してください。 |
 | ブラウザのアカウントと数字が違う | 表示するのはローカルCodex側のデータです。Safariで別のアカウントへログインしてもデータ元は変わりません。 |
 

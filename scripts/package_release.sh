@@ -118,7 +118,7 @@ if /usr/sbin/diskutil help image create from 2>&1 \
     "${STAGING_DIR}" \
     "${DMG_PATH}"
 else
-  # macOS 14 GitHub runners still provide the legacy hdiutil interface.
+  # Use hdiutil on macOS versions without diskutil image creation.
   /usr/bin/hdiutil create \
     -volname "ChatGPT Touch Bar" \
     -srcfolder "${STAGING_DIR}" \
