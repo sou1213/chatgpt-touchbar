@@ -87,11 +87,15 @@ swift test
 open dist/ChatGPTTouchBar.app
 ```
 
-The locally generated app is ad-hoc signed and stays out of the Dock. To launch it automatically, add `dist/ChatGPTTouchBar.app` in **System Settings → General → Login Items**.
-
-For a permanent location, use Finder to copy `dist/ChatGPTTouchBar.app` into your Applications folder, then launch that copy and add it to Login Items. Keep only one copy running. On macOS Monterey, Login Items is under **System Preferences → Users & Groups**.
+The locally generated app is ad-hoc signed and stays out of the Dock. For regular use, copy `dist/ChatGPTTouchBar.app` into your Applications folder and open that copy.
 
 If `swift` is unavailable, install Apple's Command Line Tools with `xcode-select --install`. Check `swift --version`: this project requires Swift 5.9 or later, which may require a newer Xcode/macOS combination than the app's macOS 12 runtime minimum.
+
+### Open automatically at login
+
+Open ChatGPT Touch Bar from your Applications folder once to register it as a login item for your account. After a Mac restart or macOS update, it starts in the background when you log in.
+
+You can review or remove the entry under **System Settings → General → Login Items**. If macOS asks for approval, allow the app there. On macOS Monterey, use **System Preferences → Users & Groups → Login Items**.
 
 ### Update or uninstall
 
@@ -117,9 +121,9 @@ The helper reads only the active Safari tab URL. It does not read page content, 
 
 ## Usage
 
-1. Launch `ChatGPTTouchBar.app`.
+1. Open `ChatGPTTouchBar.app` once after installation.
 2. Bring the ChatGPT/Codex desktop app to the front, or open `chatgpt.com` in the active Safari tab.
-3. The Touch Bar changes to the usage view. Switching away restores the standard Touch Bar.
+3. The Touch Bar changes to the usage view. Switching away restores the standard Touch Bar. When ChatGPT or Codex reopens after an update or restart, the usage view returns when the app comes to the front.
 
 To verify the data source without showing the UI:
 
@@ -187,7 +191,7 @@ Quit an existing instance first. This example runs the executable directly so it
 | No Dock icon or app window | Expected: this is a background helper. Activate ChatGPT or a supported Safari tab. |
 | Safari keeps showing its usual controls | Allow Safari under Automation permissions, and make sure the active tab is on a supported host. |
 | `codex not found` | Install ChatGPT/Codex with its bundled CLI, or set `CHATGPT_TOUCHBAR_CODEX_BINARY` to your CLI path. |
-| Display stopped after updating Codex | Update, rebuild, and restart this helper. Both the current `codex-cli/bin/codex` layout and the legacy bundled layout are detected automatically. |
+| No display after logging in to the Mac | Open the installed copy from Applications once, then check that ChatGPT Touch Bar is listed in Login Items. |
 | `usage unavailable` | Run `swift run ChatGPTTouchBar --once-json` and confirm that the local Codex account is signed in and can report usage. |
 | Numbers differ from the browser account | The local Codex account supplies the numbers. Signing into another account in Safari does not change that data source. |
 
@@ -199,7 +203,7 @@ If you report an [issue](https://github.com/sou1213/chatgpt-touchbar/issues), in
 swift test
 swift run ChatGPTTouchBar --once-json
 ./scripts/build_app.sh
-./scripts/package_release.sh 0.3.0
+./scripts/package_release.sh
 ```
 
 The Figma-designed README artwork is also available as editable source at [`design/readme-hero.svg`](design/readme-hero.svg). Earlier layout explorations live in [`design/`](design/).

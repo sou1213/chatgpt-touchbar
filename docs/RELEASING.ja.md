@@ -38,13 +38,15 @@ Apple公式資料：[Developer ID](https://developer.apple.com/developer-id/)、
 1. `AppBundle/Info.plist`の`CFBundleShortVersionString`と`CFBundleVersion`を更新します。
 2. ローカルで`swift test`と`./scripts/build_app.sh`を実行します。
 3. リリース変更をコミットして`main`へプッシュします。
-4. plistのバージョンと一致するセマンティックバージョンの注釈付きタグを作り、プッシュします。
+4. 数値部分がplistのバージョンと一致するセマンティックバージョンの注釈付きタグを作り、プッシュします。
 
 ```bash
 git tag -a v0.3.0 -m "ChatGPT Touch Bar v0.3.0"
 git push origin main
 git push origin v0.3.0
 ```
+
+ブランチのコミットを試験配布する場合は、`CFBundleShortVersionString`を`0.4.0`とし、対象コミットに`v0.4.0-beta.1`のようなタグを付けてプッシュします。試験版はPre-releaseとして公開され、通常のダウンロード先は安定版のままです。
 
 Releaseワークフローは次の処理を行います。
 
@@ -58,7 +60,13 @@ Releaseワークフローは次の処理を行います。
 8. 下書きReleaseへすべての配布物を追加し、全工程に成功した場合だけ公開する
 9. 一時キーチェーンと認証ファイルを削除する
 
-告知する前に、Actionsに保存された公証ログを確認してください。GitHubからDMGをダウンロードし、クリーンなMacユーザー環境でインストール、初回起動、Safari権限、Touch Bar表示を確認します。
+告知する前に、Actionsに保存された公証ログを確認してください。GitHubからDMGをダウンロードし、クリーンなMacユーザー環境でインストール、初回起動、Safari権限、Touch Bar表示を確認します。自動起動はMonterey（12）とVentura（13）以降で、次の手順を確認します。
+
+1. 「アプリケーション」にコピーして一度開くと、ログイン項目に表示される。
+2. Macを再起動し、ログインしてChatGPT/Codexを最前面にすると、Touch Barに使用量が表示される。
+3. ChatGPT/Codexを終了して開き直すか、更新して開き直すと、ヘルパーを再起動せずに使用量表示が戻る。
+4. 更新できる検証機では、macOSの更新後にも手順2と同じ動作を確認する。
+5. ログイン項目から取り除いた後、手動でヘルパーを起動しても登録され直さない。
 
 利用者は次のコマンドでビルド来歴を検証できます。
 
@@ -71,4 +79,4 @@ GitHub公式資料：[Artifact attestations](https://docs.github.com/en/actions/
 
 ## ローカルでのパッケージ作成
 
-Release用の認証情報がない状態で`./scripts/package_release.sh 0.3.0`を実行すると、アドホック署名のDMGとZIPを作成します。これはレイアウトとインストール手順の確認専用です。公開用ワークフローはDeveloper ID署名とApple公証がない状態では配布物を公開しません。
+Release用の認証情報がない状態で`./scripts/package_release.sh`を実行すると、アドホック署名のDMGとZIPを作成します。レイアウトとインストール手順の確認に使います。公開用にはDeveloper ID署名とApple公証が必要です。

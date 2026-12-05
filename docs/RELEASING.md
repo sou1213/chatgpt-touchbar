@@ -38,13 +38,15 @@ Apple's references: [Developer ID](https://developer.apple.com/developer-id/), [
 1. Update `CFBundleShortVersionString` and `CFBundleVersion` in `AppBundle/Info.plist`.
 2. Run `swift test` and `./scripts/build_app.sh` locally.
 3. Commit and push the release changes to `main`.
-4. Create an annotated semantic-version tag that exactly matches the plist version, then push it:
+4. Create an annotated semantic-version tag whose numeric base version matches the plist version, then push it.
 
 ```bash
 git tag -a v0.3.0 -m "ChatGPT Touch Bar v0.3.0"
 git push origin main
 git push origin v0.3.0
 ```
+
+For a test build from a branch, tag that branch's commit with a prerelease suffix such as `v0.4.0-beta.1` and set `CFBundleShortVersionString` to `0.4.0`. The workflow publishes a Pre-release and keeps the stable release as the default download.
 
 The Release workflow then:
 
@@ -58,7 +60,13 @@ The Release workflow then:
 8. uploads all assets to a draft Release and publishes it only after every step succeeds;
 9. deletes the temporary keychain and credential files.
 
-Review the workflow's notarization logs before announcing the release. Download the DMG from GitHub on a clean Mac user account and verify installation, first launch, Safari permission handling, and Touch Bar behavior.
+Review the workflow's notarization logs before announcing the release. Download the DMG from GitHub on a clean Mac user account and verify installation, first launch, Safari permission handling, and Touch Bar behavior. Check login and relaunch on both Monterey (12) and Ventura (13) or later.
+
+1. Copy the app to Applications, open it once, and confirm it appears in Login Items.
+2. Restart the Mac, sign in, and bring ChatGPT or Codex to the front. Confirm the usage view appears on the Touch Bar.
+3. Quit and reopen ChatGPT or Codex, or reopen it after an update. Confirm that the usage view returns while the same helper process is running.
+4. On a test Mac with a macOS update available, apply it and check the same behavior as in step 2.
+5. Remove the helper from Login Items. Open it manually and confirm it stays out of the list.
 
 Users can verify build provenance with:
 
@@ -71,4 +79,4 @@ See GitHub's documentation on [artifact attestations](https://docs.github.com/en
 
 ## Local packaging
 
-`./scripts/package_release.sh 0.3.0` creates an ad-hoc-signed DMG and ZIP when no release credentials are present. This is useful for layout and installation testing only. It is deliberately separate from the public Release workflow, which refuses to publish without Developer ID signing and notarization.
+`./scripts/package_release.sh` creates an ad-hoc-signed DMG and ZIP when no release credentials are present. Use them for local layout and installation testing. Public releases require Developer ID signing and notarization.

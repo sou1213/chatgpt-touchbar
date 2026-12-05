@@ -6,11 +6,11 @@ final class FrontmostAppMonitor {
 
     private let targetTokens: Set<String>
     private let webPageMatcher: TargetWebPageMatcher
-    private let onChange: (Bool) -> Void
+    private let onChange: (pid_t?) -> Void
     private let safariScriptQueue = DispatchQueue(label: "com.local.chatgpt-touchbar.safari")
     private let safariURLReader = SafariTabURLReader()
 
-    private var lastValue: Bool?
+    private var frontmostObservation: NSKeyValueObservation?
     private var safariPollTimer: Timer?
     private var safariGeneration = 0
     private var safariReadToken: UUID?
@@ -20,7 +20,7 @@ final class FrontmostAppMonitor {
     init(
         targetTokens: Set<String>,
         targetWebHosts: Set<String>,
-        onChange: @escaping (Bool) -> Void
+        onChange: @escaping (pid_t?) -> Void
     ) {
         self.targetTokens = targetTokens
         self.webPageMatcher = TargetWebPageMatcher(allowedHosts: targetWebHosts)
@@ -28,49 +28,47 @@ final class FrontmostAppMonitor {
     }
 
     func start() {
-        NSWorkspace.shared.notificationCenter.addObserver(
-            self,
-            selector: #selector(activeApplicationChanged(_:)),
-            name: NSWorkspace.didActivateApplicationNotification,
-            object: nil
-        )
-        evaluate(NSWorkspace.shared.frontmostApplication)
+        frontmostObservation = NSWorkspace.shared.observe(\.frontmostApplication, options: [.initial]) {
+            [weak self] _, _ in
+            DispatchQueue.main.async {
+                self?.evaluate(NSWorkspace.shared.frontmostApplication)
+            }
+        }
     }
 
     deinit {
         safariPollTimer?.invalidate()
-        NSWorkspace.shared.notificationCenter.removeObserver(self)
-    }
-
-    @objc private func activeApplicationChanged(_ notification: Notification) {
-        let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-        evaluate(app ?? NSWorkspace.shared.frontmostApplication)
     }
 
     private func evaluate(_ application: NSRunningApplication?) {
+        guard let application, !application.isTerminated else {
+            stopSafariMonitoring()
+            onChange(nil)
+            return
+        }
         let candidates = [
-            application?.localizedName,
-            application?.bundleIdentifier,
-            application?.executableURL?.deletingPathExtension().lastPathComponent,
-            application?.bundleURL?.deletingPathExtension().lastPathComponent
+            application.localizedName,
+            application.bundleIdentifier,
+            application.executableURL?.deletingPathExtension().lastPathComponent,
+            application.bundleURL?.deletingPathExtension().lastPathComponent
         ].compactMap { $0 }
         let isTarget = candidates.contains { targetTokens.contains($0) }
 
         if isTarget {
             stopSafariMonitoring()
-            publish(true)
-        } else if application?.bundleIdentifier == Self.safariBundleIdentifier {
+            onChange(application.processIdentifier)
+        } else if application.bundleIdentifier == Self.safariBundleIdentifier {
             startSafariMonitoring()
         } else {
             stopSafariMonitoring()
-            publish(false)
+            onChange(nil)
         }
     }
 
     private func startSafariMonitoring() {
         guard safariPollTimer == nil else { return }
         safariGeneration += 1
-        publish(false)
+        onChange(nil)
         readSafariURL()
 
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
@@ -101,8 +99,8 @@ final class FrontmostAppMonitor {
                 self.safariReadToken = nil
                 guard
                     self.safariGeneration == generation,
-                    NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-                        == Self.safariBundleIdentifier
+                    let safari = NSWorkspace.shared.frontmostApplication,
+                    safari.bundleIdentifier == Self.safariBundleIdentifier
                 else {
                     return
                 }
@@ -117,22 +115,16 @@ final class FrontmostAppMonitor {
                         self.lastSafariHost = host
                         NSLog("ChatGPTTouchBar: Safari tab host: %@", host)
                     }
-                    self.publish(self.webPageMatcher.matches(urlString))
+                    self.onChange(self.webPageMatcher.matches(urlString) ? safari.processIdentifier : nil)
                 case .failure(let error):
                     if error.message != self.lastSafariError {
                         self.lastSafariError = error.message
                         NSLog("ChatGPTTouchBar: Safari URL unavailable: %@", error.message)
                     }
-                    self.publish(false)
+                    self.onChange(nil)
                 }
             }
         }
-    }
-
-    private func publish(_ value: Bool) {
-        guard value != lastValue else { return }
-        lastValue = value
-        onChange(value)
     }
 }
 

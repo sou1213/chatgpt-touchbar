@@ -6,16 +6,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let refreshInterval: TimeInterval = 30
     private var monitor: FrontmostAppMonitor?
     private var refreshTimer: Timer?
-    private var isTargetFrontmost = false
+    private var frontmostTargetPID: pid_t?
+    private var targetGeneration = 0
     private var isRefreshing = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.set(false, forKey: "DFRSystemModalShowsCloseBox")
+        LoginItemRegistration.registerOnFirstLaunch()
         let monitor = FrontmostAppMonitor(
             targetTokens: targetApplicationTokens(),
             targetWebHosts: targetWebHosts()
-        ) { [weak self] visible in
-            self?.handleVisibilityChange(visible)
+        ) { [weak self] targetPID in
+            self?.handleTargetChange(targetPID)
         }
         self.monitor = monitor
         monitor.start()
@@ -26,20 +28,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         touchBarController.hide()
     }
 
-    private func handleVisibilityChange(_ visible: Bool) {
-        guard visible != isTargetFrontmost else { return }
-        isTargetFrontmost = visible
-        if visible {
-            touchBarController.showLoading()
-            startRefreshing()
-        } else {
-            stopRefreshing()
-            touchBarController.hide()
-        }
+    private func handleTargetChange(_ targetPID: pid_t?) {
+        guard targetPID != frontmostTargetPID else { return }
+        frontmostTargetPID = targetPID
+        targetGeneration += 1
+        stopRefreshing()
+        touchBarController.hide()
+        guard targetPID != nil else { return }
+
+        touchBarController.showLoading()
+        startRefreshing()
     }
 
     private func startRefreshing() {
-        stopRefreshing()
         refresh()
         refreshTimer = Timer.scheduledTimer(withTimeInterval: refreshInterval, repeats: true) { [weak self] _ in
             self?.refresh()
@@ -53,30 +54,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func refresh() {
-        guard isTargetFrontmost, !isRefreshing else { return }
+        guard frontmostTargetPID != nil, !isRefreshing else { return }
         guard let client = CodexAppServerClient() else {
             touchBarController.showUnavailable("codex not found")
             return
         }
         isRefreshing = true
+        let generation = targetGeneration
         DispatchQueue.global(qos: .utility).async { [weak self] in
-            do {
-                let snapshot = try client.fetchUsage()
-                DispatchQueue.main.async {
-                    guard let self else { return }
-                    self.isRefreshing = false
-                    guard self.isTargetFrontmost else { return }
-                    self.touchBarController.update(snapshot)
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    guard let self else { return }
-                    self.isRefreshing = false
-                    guard self.isTargetFrontmost else { return }
-                    self.touchBarController.showUnavailable("usage unavailable")
-                    NSLog("ChatGPTTouchBar: refresh failed: %@", error.localizedDescription)
-                }
+            let result = Result { try client.fetchUsage() }
+            DispatchQueue.main.async {
+                self?.finishRefresh(result, generation: generation)
             }
+        }
+    }
+
+    private func finishRefresh(_ result: Result<UsageSnapshot, Error>, generation: Int) {
+        isRefreshing = false
+        guard frontmostTargetPID != nil else { return }
+        guard generation == targetGeneration else {
+            refresh()
+            return
+        }
+
+        switch result {
+        case .success(let snapshot):
+            touchBarController.update(snapshot)
+        case .failure(let error):
+            touchBarController.showUnavailable("usage unavailable")
+            NSLog("ChatGPTTouchBar: refresh failed: %@", error.localizedDescription)
         }
     }
 
